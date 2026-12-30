@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KuroAnime - Watch Anime Online</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        obsidian: {
+                            950: '#09090b',
+                            900: '#121217',
+                            800: '#1a1a22',
+                            700: '#272733'
+                        },
+                        accent: {
+                            violet: '#8b5cf6',
+                            pink: '#ec4899',
+                            cyan: '#06b6d4'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Custom scrollbar for a polished dark theme */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #272733; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
+        .glass { background: rgba(18, 18, 23, 0.8); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="bg-obsidian-950 text-slate-100 font-sans antialiased selection:bg-violet-500/30 selection:text-violet-200 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 glass border-b border-obsidian-700/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <button onclick="switchView('home')" class="flex items-center gap-2.5 shrink-0 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-pink-500 flex items-center justify-center shadow-lg shadow-violet-600/25 group-hover:scale-105 transition">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/>
+                    </svg>
+                </div>
+                <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
+                    Kuro<span class="text-violet-400">Anime</span>
+                </span>
+            </button>
+
+            <!-- Live Search Bar -->
+            <div class="flex-1 max-w-md relative hidden sm:block">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                </svg>
+                <input
+                    id="searchInput"
+                    type="text"
+                    placeholder="Search anime, genre, or studio..."
+                    class="w-full bg-obsidian-900 border border-obsidian-700 rounded-xl pl-10 pr-9 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition"
+                >
+                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 rounded-lg">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Actions -->
+            <nav class="flex items-center gap-2">
+                <button onclick="switchView('home')" id="navHomeBtn" class="px-3 py-2 rounded-xl text-sm font-medium bg-violet-500/15 text-violet-300 transition hidden md:inline-flex">
+                    Home
+                </button>
+                <button onclick="toggleWatchlist()" class="relative p-2.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-obsidian-700 text-slate-200 transition" title="Watchlist">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                    </svg>
+                    <span id="watchlistBadge" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-pink-500 text-[10px] font-bold flex items-center justify-center text-white hidden">0</span>
+                </button>
+                <button onclick="switchView('admin')" id="navAdminBtn" class="px-3.5 py-2 rounded-xl bg-obsidian-900 hover:bg-violet-600 border border-obsidian-700 hover:border-violet-500 text-sm font-semibold transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                    </svg>
+                    <span class="hidden sm:inline">Admin</span>
+                </button>
+            </nav>
+        </div>
+        <!-- Mobile Search -->
+        <div class="px-4 pb-3 sm:hidden">
+            <input
+                id="mobileSearchInput"
+                type="text"
+                placeholder="Search anime..."
+                class="w-full bg-obsidian-900 border border-obsidian-700 rounded-xl px-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500"
+            >
+        </div>
+    </header>
+
+    <!-- Main Home View -->
+    <main id="homeView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10">
+        <!-- Hero Banner -->
+        <section class="relative rounded-3xl overflow-hidden border border-obsidian-700/80 min-h-[340px] md:min-h-[420px] flex items-end bg-gradient-to-br from-violet-950 via-obsidian-900 to-obsidian-950 shadow-2xl">
+            <img
+                id="heroImage"
+                src="animation_movie_chronicle_img-1-scaled-1600x2256.jpg"
+                alt="Featured Anime"
+                onerror="this.style.display='none'"
+                class="absolute inset-0 w-full h-full object-cover object-center opacity-50"
+            >
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/60 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-obsidian-950/95 via-obsidian-950/50 to-transparent"></div>
+
+            <div class="relative z-10 p-6 sm:p-10 max-w-2xl space-y-4">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    <span class="px-2.5 py-1 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">FEATURED</span>
+                    <span class="px-2.5 py-1 rounded-full bg-obsidian-800/80 text-slate-200">Action</span>
+                    <span class="px-2.5 py-1 rounded-full bg-obsidian-800/80 text-slate-200">Dark Fantasy</span>
+                    <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300">★ 9.4</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                    Attack on Titan: Chronicle
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed line-clamp-3">
+                    Humanity fights for survival behind towering walls against colossal man-eating Titans. Join Eren, Mikasa, and Armin as they uncover the chilling truth behind the world.
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <button onclick="openDetailModal(1)" class="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-semibold text-sm shadow-lg shadow-violet-600/30 flex items-center gap-2 transition">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        Watch Now
+                    </button>
+                    <button onclick="toggleWatchlistItem(1)" class="px-5 py-3 rounded-xl bg-obsidian-800/80 hover:bg-obsidian-700 border border-obsidian-600 text-slate-100 font-semibold text-sm transition">
+                        + Watchlist
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Genre Filter Pills -->
+        <section class="flex flex-wrap items-center justify-between gap-4">
+            <div id="genreFilters" class="flex items-center gap-2 overflow-x-auto pb-1">
+                <!-- Populated by JS -->
+            </div>
+            <span id="resultCount" class="text-xs text-slate-400 font-medium shrink-0"></span>
+        </section>
+
+        <!-- Anime Grid -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 id="sectionHeading" class="text-xl sm:text-2xl font-bold tracking-tight">Popular Anime</h2>
+            </div>
+            <div id="animeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+                <!-- Cards rendered by JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Admin Panel View -->
+    <main id="adminView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+        <!-- Password Lock Screen -->
+        <section id="adminLockScreen" class="max-w-md mx-auto my-12 p-8 rounded-3xl bg-obsidian-900 border border-obsidian-700 shadow-2xl space-y-5">
+            <div class="w-12 h-12 rounded-2xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center text-violet-300">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <div class="space-y-1">
+                <h1 class="text-2xl font-extrabold text-white">Admin Access Locked</h1>
+                <p class="text-sm text-slate-400">Enter the admin password to manage anime and episodes.</p>
+            </div>
+            <form id="adminLoginForm" class="space-y-4">
+                <input
+                    id="adminPasswordInput"
+                    type="password"
+                    required
+                    placeholder="Enter password (default: admin123)"
+                    class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500"
+                >
+                <p id="adminAuthError" class="hidden text-xs text-red-400 font-medium">Incorrect password. Please try again.</p>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-semibold text-sm transition">
+                    Unlock Admin Panel
+                </button>
+            </form>
+        </section>
+
+        <!-- Unlocked Admin Content -->
+        <div id="adminContent" class="hidden space-y-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold">Admin Panel</h1>
+                <p class="text-slate-400 text-sm">Add anime, manage episodes, and paste embed video URLs.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button onclick="switchView('home')" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-sm font-semibold">
+                    ← Back to Site
+                </button>
+                <button onclick="changeAdminPassword()" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-amber-300 text-sm font-semibold">
+                    Change Pass
+                </button>
+                <button onclick="lockAdminPanel()" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-slate-200 text-sm font-semibold">
+                    Lock Panel
+                </button>
+                <button onclick="resetCatalog()" class="px-4 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 text-sm font-semibold">
+                    Reset Defaults
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-2xl bg-obsidian-900 border border-obsidian-700">
+                <p class="text-xs text-slate-400 uppercase tracking-wider">Total Anime</p>
+                <p id="statTotalAnime" class="text-3xl font-extrabold text-white mt-1">0</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-obsidian-900 border border-obsidian-700">
+                <p class="text-xs text-slate-400 uppercase tracking-wider">Total Episodes</p>
+                <p id="statTotalEpisodes" class="text-3xl font-extrabold text-violet-400 mt-1">0</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-obsidian-900 border border-obsidian-700 col-span-2 md:col-span-1">
+                <p class="text-xs text-slate-400 uppercase tracking-wider">Watchlist Saved</p>
+                <p id="statWatchlist" class="text-3xl font-extrabold text-pink-400 mt-1">0</p>
+            </div>
+        </div>
+
+        <!-- Add / Edit Anime Form -->
+        <section class="p-6 rounded-2xl bg-obsidian-900 border border-obsidian-700 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+                <h2 id="adminFormHeading" class="text-lg font-bold">Add New Anime</h2>
+                <button type="button" id="cancelEditAnimeBtn" onclick="cancelEditAnime()" class="hidden px-3.5 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-xs font-semibold text-slate-300">
+                    Cancel Edit
+                </button>
+            </div>
+            <form id="addAnimeForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <input id="adminTitle" type="text" required placeholder="Anime Title *" class="bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500">
+                <input id="adminGenres" type="text" placeholder="Genres (comma separated, e.g. Action, Sci-Fi)" class="bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500">
+                <input id="adminStudio" type="text" placeholder="Studio (e.g. MAPPA)" class="bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500">
+                <input id="adminRating" type="number" step="0.1" min="0" max="10" placeholder="Rating (e.g. 9.1)" class="bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500">
+                <input id="adminYear" type="number" placeholder="Year (e.g. 2026)" class="bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500">
+                <input id="adminPoster" type="text" placeholder="Poster Image URL or local file (optional)" class="bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500">
+                <textarea id="adminSynopsis" rows="2" placeholder="Short synopsis..." class="md:col-span-2 lg:col-span-3 bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500"></textarea>
+                <div class="md:col-span-2 lg:col-span-3 flex justify-end">
+                    <button id="adminSubmitBtn" type="submit" class="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-sm transition">
+                        + Add Anime
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Anime Catalog Table -->
+        <section class="rounded-2xl bg-obsidian-900 border border-obsidian-700 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-obsidian-800/80 text-slate-400 text-xs uppercase tracking-wider">
+                        <tr>
+                            <th class="px-5 py-3.5">Title</th>
+                            <th class="px-5 py-3.5">Genres</th>
+                            <th class="px-5 py-3.5">Rating</th>
+                            <th class="px-5 py-3.5">Episodes</th>
+                            <th class="px-5 py-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody" class="divide-y divide-obsidian-700/60">
+                        <!-- Rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-obsidian-800 bg-obsidian-900/50 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <p>© 2026 <span class="text-white font-semibold">KuroAnime</span>. Modern Anime Streaming Template.</p>
+            <div class="flex items-center gap-4">
+                <button onclick="switchView('home')" class="hover:text-white transition">Browse</button>
+                <button onclick="toggleWatchlist()" class="hover:text-white transition">Watchlist</button>
+                <button onclick="switchView('admin')" class="hover:text-white transition">Admin Panel</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Detail & Player Modal -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 z-10 glass border-b border-obsidian-700 px-6 py-4 flex items-center justify-between">
+                <h3 id="modalTitle" class="text-lg sm:text-xl font-bold truncate pr-4">Anime Title</h3>
+                <button onclick="closeDetailModal()" class="p-2 rounded-xl hover:bg-obsidian-800 text-slate-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <!-- Video Player Area -->
+                <div id="playerContainer" class="hidden space-y-2">
+                    <div id="playerFrameWrap" class="relative aspect-video w-full rounded-2xl overflow-hidden bg-black border border-obsidian-700">
+                        <iframe
+                            id="playerIframe"
+                            class="w-full h-full"
+                            allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope"
+                            allowfullscreen
+                            webkitallowfullscreen
+                            mozallowfullscreen
+                            frameborder="0"
+                        ></iframe>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 px-1">
+                        <span id="nowPlayingLabel" class="text-xs font-semibold text-violet-300 truncate">Now Playing</span>
+                        <button type="button" onclick="togglePlayerFullscreen()" class="px-3.5 py-1.5 rounded-xl bg-obsidian-800 hover:bg-violet-600 border border-obsidian-700 text-xs font-semibold text-white transition shrink-0">
+                            ⛶ Fullscreen
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-6">
+                    <div id="modalPosterWrap" class="w-full md:w-44 shrink-0 aspect-[2/3] rounded-2xl overflow-hidden bg-gradient-to-br from-violet-900 to-obsidian-800 flex items-center justify-center text-center p-3"></div>
+                    <div class="space-y-3 flex-1">
+                        <div id="modalMeta" class="flex flex-wrap gap-2 text-xs"></div>
+                        <p id="modalSynopsis" class="text-slate-300 text-sm leading-relaxed"></p>
+                        <div class="pt-2 flex flex-wrap gap-3">
+                            <button id="modalWatchlistBtn" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition">
+                                + Add to Watchlist
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Episodes List -->
+                <div class="space-y-3">
+                    <h4 class="font-bold text-sm uppercase tracking-wider text-slate-400">Episodes</h4>
+                    <div id="modalEpisodes" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Episode Manager Modal (Admin) -->
+    <div id="episodeModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl w-full max-w-2xl max-h-[85vh] overflow-y-auto shadow-2xl p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 id="epModalHeading" class="text-lg font-bold">Manage Episodes</h3>
+                <button onclick="closeEpisodeModal()" class="p-2 rounded-xl hover:bg-obsidian-800 text-slate-400 hover:text-white">✕</button>
+            </div>
+            <form id="addEpisodeForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="epNumber" type="number" min="1" required placeholder="EP No." class="bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2 text-sm">
+                <input id="epTitle" type="text" placeholder="Episode Title" class="sm:col-span-2 bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2 text-sm">
+                <input id="epEmbedUrl" type="url" placeholder="Embed URL (e.g. https://www.youtube.com/embed/...)" class="sm:col-span-2 bg-obsidian-950 border border-obsidian-700 rounded-xl px-3.5 py-2 text-sm">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-sm font-semibold">+ Add EP</button>
+            </form>
+
+            <!-- Bulk Season Embed URLs -->
+            <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-obsidian-700/80 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Bulk Add Full Season Embed URLs</h4>
+                        <p class="text-[11px] text-slate-400">Paste 1 embed URL per line. Titles will auto-set as Episode 1, Episode 2, Episode 3...</p>
+                    </div>
+                    <input id="bulkStartEp" type="number" min="1" value="1" title="Starting Episode Number" class="w-24 bg-obsidian-900 border border-obsidian-700 rounded-xl px-3 py-1.5 text-xs text-slate-100" placeholder="Start EP">
+                </div>
+                <textarea id="bulkEmbedUrls" rows="4" placeholder="https://www.youtube.com/embed/ep1&#10;https://www.youtube.com/embed/ep2&#10;https://www.youtube.com/embed/ep3" class="w-full bg-obsidian-900 border border-obsidian-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500"></textarea>
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                    <button type="button" onclick="bulkAddEpisodes(false)" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition">
+                        + Merge Season URLs
+                    </button>
+                    <button type="button" onclick="bulkAddEpisodes(true)" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-semibold transition">
+                        Replace All Episodes
+                    </button>
+                </div>
+            </div>
+
+            <div id="epManagerList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- Watchlist Slide-out Drawer -->
+    <div id="watchlistDrawer" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end">
+        <div class="w-full max-w-sm bg-obsidian-900 border-l border-obsidian-700 h-full flex flex-col">
+            <div class="px-6 py-4 border-b border-obsidian-700 flex items-center justify-between">
+                <h3 class="font-bold text-lg">My Watchlist</h3>
+                <button onclick="toggleWatchlist()" class="p-2 rounded-xl hover:bg-obsidian-800 text-slate-400 hover:text-white">✕</button>
+            </div>
+            <div id="watchlistItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Change Admin Password Modal -->
+    <div id="changePasswordModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl w-full max-w-md shadow-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">Change Admin Password</h3>
+                <button onclick="closeChangePasswordModal()" class="p-2 rounded-xl hover:bg-obsidian-800 text-slate-400 hover:text-white">✕</button>
+            </div>
+            <form id="changePasswordForm" class="space-y-3">
+                <input id="currentAdminPassInput" type="password" required placeholder="Current password" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500">
+                <input id="newAdminPassInput" type="password" required minlength="4" placeholder="New password (min 4 chars)" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500">
+                <input id="confirmAdminPassInput" type="password" required minlength="4" placeholder="Confirm new password" class="w-full bg-obsidian-950 border border-obsidian-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500">
+                <p id="changePassError" class="hidden text-xs text-red-400 font-medium"></p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm font-semibold text-slate-200">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white">Save Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-obsidian-900 border border-violet-500/50 text-sm font-semibold text-white shadow-xl"></div>
+
+    <script>
+        // Default seed catalog
+        const DEFAULT_ANIME = [
+            {
+                id: 1,
+                title: "Attack on Titan: Chronicle",
+                genres: ["Action", "Dark Fantasy", "Drama"],
+                studio: "MAPPA / Wit",
+                year: 2023,
+                rating: 9.4,
+                poster: "animation_movie_chronicle_img-1-scaled-1600x2256.jpg",
+                gradient: "from-red-900 via-rose-950 to-obsidian-900",
+                synopsis: "After his hometown is destroyed and his mother is killed, young Eren Yeager vows to cleanse the earth of the giant humanoid Titans that have brought humanity to the brink of extinction.",
+                episodes: [
+                    { num: 1, title: "To You, in 2000 Years", embedUrl: "" },
+                    { num: 2, title: "That Day", embedUrl: "" },
+                    { num: 3, title: "A Dim Light Amid Despair", embedUrl: "" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Jujutsu Kaisen",
+                genres: ["Action", "Supernatural"],
+                studio: "MAPPA",
+                year: 2024,
+                rating: 8.9,
+                poster: "",
+                gradient: "from-indigo-900 via-purple-950 to-obsidian-900",
+                synopsis: "Yuji Itadori swallows a cursed talisman to save his friends and becomes the host of Ryomen Sukuna, entering a hidden world of jujutsu sorcerers.",
+                episodes: [
+                    { num: 1, title: "Ryomen Sukuna", embedUrl: "" },
+                    { num: 2, title: "For Myself", embedUrl: "" }
+                ]
+            },
+            {
+                id: 3,
+                title: "Solo Leveling",
+                genres: ["Action", "Fantasy"],
+                studio: "A-1 Pictures",
+                year: 2025,
+                rating: 8.8,
+                poster: "",
+                gradient: "from-sky-900 via-blue-950 to-obsidian-900",
+                synopsis: "In a world where hunters battle monsters in dungeons, the weakest hunter Sung Jinwoo gains a mysterious system that lets him level up infinitely.",
+                episodes: [
+                    { num: 1, title: "I'm Used to It", embedUrl: "" },
+                    { num: 2, title: "If I Had One More Chance", embedUrl: "" }
+                ]
+            },
+            {
+                id: 4,
+                title: "Demon Slayer",
+                genres: ["Action", "Adventure", "Fantasy"],
+                studio: "ufotable",
+                year: 2024,
+                rating: 9.0,
+                poster: "",
+                gradient: "from-emerald-900 via-teal-950 to-obsidian-900",
+                synopsis: "Tanjiro Kamado becomes a demon slayer to avenge his family and find a cure for his sister Nezuko, who was turned into a demon.",
+                episodes: [
+                    { num: 1, title: "Cruelty", embedUrl: "" },
+                    { num: 2, title: "Trainer Sakonji Urokodaki", embedUrl: "" }
+                ]
+            },
+            {
+                id: 5,
+                title: "Chainsaw Man",
+                genres: ["Action", "Dark Fantasy"],
+                studio: "MAPPA",
+                year: 2025,
+                rating: 8.7,
+                poster: "",
+                gradient: "from-orange-900 via-red-950 to-obsidian-900",
+                synopsis: "Betrayed and left for dead, Denji merges with his devil dog Pochita to become the ferocious Chainsaw Man and hunt devils.",
+                episodes: [
+                    { num: 1, title: "Dog & Chainsaw", embedUrl: "" }
+                ]
+            },
+            {
+                id: 6,
+                title: "Frieren: Beyond Journey's End",
+                genres: ["Adventure", "Drama", "Fantasy"],
+                studio: "Madhouse",
+                year: 2024,
+                rating: 9.3,
+                poster: "",
+                gradient: "from-cyan-900 via-slate-900 to-obsidian-900",
+                synopsis: "After defeating the Demon King, the elven mage Frieren embarks on a quiet journey to understand humanity and the passage of time.",
+                episodes: [
+                    { num: 1, title: "The Journey's End", embedUrl: "" }
+                ]
+            },
+            {
+                id: 7,
+                title: "One Piece",
+                genres: ["Action", "Adventure"],
+                studio: "Toei Animation",
+                year: 1999,
+                rating: 9.1,
+                poster: "",
+                gradient: "from-amber-800 via-yellow-950 to-obsidian-900",
+                synopsis: "Monkey D. Luffy and the Straw Hat Pirates sail the Grand Line in search of the legendary treasure known as the One Piece.",
+                episodes: [
+                    { num: 1, title: "I'm Luffy!", embedUrl: "" }
+                ]
+            },
+            {
+                id: 8,
+                title: "Death Note",
+                genres: ["Thriller", "Supernatural"],
+                studio: "Madhouse",
+                year: 2006,
+                rating: 9.0,
+                poster: "",
+                gradient: "from-slate-800 via-zinc-900 to-obsidian-900",
+                synopsis: "A brilliant high school student discovers a supernatural notebook that kills anyone whose name is written inside it.",
+                episodes: [
+                    { num: 1, title: "Rebirth", embedUrl: "" }
+                ]
+            }
+        ];
+
+        // State persisted in localStorage
+        let animeList = JSON.parse(localStorage.getItem('kuroanime_catalog') || 'null') || DEFAULT_ANIME;
+        let watchlist = JSON.parse(localStorage.getItem('kuroanime_watchlist') || '[]');
+        let adminPassword = localStorage.getItem('kuroanime_admin_pass') || 'admin123';
+        let isAdminUnlocked = sessionStorage.getItem('kuroanime_admin_unlocked') === 'true';
+        let activeGenre = 'All';
+        let searchQuery = '';
+        let editingEpisodeAnimeId = null;
+        let editingAnimeId = null;
+
+        function saveData() {
+            localStorage.setItem('kuroanime_catalog', JSON.stringify(animeList));
+            localStorage.setItem('kuroanime_watchlist', JSON.stringify(watchlist));
+        }
+
+        function normalizePosterUrl(rawUrl) {
+            const val = (rawUrl || '').trim();
+            if (!val) return '';
+            // Allow http/https, root-relative, or relative image paths; block javascript:/data: scripts
+            if (/^(javascript|data|vbscript):/i.test(val)) return '';
+            if (/^(\/|\.\/|\.\.\/)/.test(val) || /^https?:\/\//i.test(val)) return val;
+            if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(val)) return `https://${val}`;
+            return val;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toastBanner');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function syncAdminLockUI() {
+            const lockScreen = document.getElementById('adminLockScreen');
+            const content = document.getElementById('adminContent');
+            if (!lockScreen || !content) return;
+            lockScreen.classList.toggle('hidden', isAdminUnlocked);
+            content.classList.toggle('hidden', !isAdminUnlocked);
+        }
+
+        function lockAdminPanel() {
+            isAdminUnlocked = false;
+            sessionStorage.removeItem('kuroanime_admin_unlocked');
+            const input = document.getElementById('adminPasswordInput');
+            if (input) input.value = '';
+            syncAdminLockUI();
+        }
+
+        function changeAdminPassword() {
+            const modal = document.getElementById('changePasswordModal');
+            const err = document.getElementById('changePassError');
+            if (!modal) return;
+            document.getElementById('changePasswordForm').reset();
+            if (err) err.classList.add('hidden');
+            modal.classList.remove('hidden');
+            document.getElementById('currentAdminPassInput').focus();
+        }
+
+        function closeChangePasswordModal() {
+            const modal = document.getElementById('changePasswordModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // View switching
+        function switchView(view) {
+            const home = document.getElementById('homeView');
+            const admin = document.getElementById('adminView');
+            if (view === 'admin') {
+                home.classList.add('hidden');
+                admin.classList.remove('hidden');
+                syncAdminLockUI();
+                if (isAdminUnlocked) renderAdmin();
+            } else {
+                admin.classList.add('hidden');
+                home.classList.remove('hidden');
+                renderGenres();
+                renderGrid();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Render genre pills
+        function renderGenres() {
+            const set = new Set(['All']);
+            animeList.forEach(a => (a.genres || []).forEach(g => set.add(g)));
+            const container = document.getElementById('genreFilters');
+            container.innerHTML = Array.from(set).map(g => {
+                const active = g === activeGenre;
+                return `<button onclick="setGenre('${g}')" class="px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition ${
+                    active
+                        ? 'bg-violet-600 border-violet-500 text-white shadow-md shadow-violet-600/25'
+                        : 'bg-obsidian-900 border-obsidian-700 text-slate-300 hover:border-violet-500/60'
+                }">${g}</button>`;
+            }).join('');
+        }
+
+        function setGenre(g) {
+            activeGenre = g;
+            renderGenres();
+            renderGrid();
+        }
+
+        // Render main anime grid
+        function renderGrid() {
+            const grid = document.getElementById('animeGrid');
+            const heading = document.getElementById('sectionHeading');
+            const countEl = document.getElementById('resultCount');
+            const q = searchQuery.toLowerCase();
+
+            const filtered = animeList.filter(a => {
+                const matchesGenre = activeGenre === 'All' || (a.genres || []).includes(activeGenre);
+                const matchesSearch = !q ||
+                    a.title.toLowerCase().includes(q) ||
+                    (a.studio || '').toLowerCase().includes(q) ||
+                    (a.genres || []).some(g => g.toLowerCase().includes(q));
+                return matchesGenre && matchesSearch;
+            });
+
+            heading.textContent = q ? `Search results for "${searchQuery}"` : (activeGenre === 'All' ? 'Popular Anime' : `${activeGenre} Anime`);
+            countEl.textContent = `${filtered.length} title${filtered.length === 1 ? '' : 's'}`;
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full py-16 text-center text-slate-400">No anime found. Try another search or genre.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(a => `
+                <article onclick="openDetailModal(${a.id})" class="group cursor-pointer rounded-2xl bg-obsidian-900 border border-obsidian-700/80 hover:border-violet-500/60 overflow-hidden transition-all duration-300 hover:-translate-y-1 flex flex-col">
+                    <div class="relative aspect-[2/3] w-full overflow-hidden bg-gradient-to-br ${a.gradient || 'from-violet-900 to-obsidian-900'} flex items-center justify-center p-4 text-center">
+                        ${a.poster ? `<img src="${a.poster.replace(/"/g, '&quot;')}" alt="${a.title.replace(/"/g, '&quot;')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('opacity-0');" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">` : ''}
+                        <span class="relative z-10 text-sm font-bold text-white/90 drop-shadow ${a.poster ? 'opacity-0 group-hover:opacity-100 transition' : ''}">${a.title}</span>
+                        <span class="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-lg bg-black/70 backdrop-blur text-[11px] font-bold text-amber-300">★ ${a.rating || 'N/A'}</span>
+                        <span class="absolute bottom-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-violet-600/90 text-[10px] font-semibold text-white">${(a.episodes || []).length} EP</span>
+                    </div>
+                    <div class="p-3.5 space-y-1 flex-1 flex flex-col justify-between">
+                        <h3 class="font-semibold text-sm text-white group-hover:text-violet-300 transition line-clamp-1">${a.title}</h3>
+                        <p class="text-[11px] text-slate-400 line-clamp-1">${(a.genres || []).join(' • ')}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Search handlers
+        function handleSearchInput(val) {
+            searchQuery = val.trim();
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+            renderGrid();
+        }
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('mobileSearchInput').value = '';
+            handleSearchInput('');
+        }
+
+        // Detail modal & video player
+        function openDetailModal(id) {
+            const anime = animeList.find(a => a.id === id);
+            if (!anime) return;
+
+            document.getElementById('modalTitle').textContent = anime.title;
+            document.getElementById('modalSynopsis').textContent = anime.synopsis || 'No synopsis available.';
+            document.getElementById('playerContainer').classList.add('hidden');
+            document.getElementById('playerIframe').src = '';
+
+            const posterWrap = document.getElementById('modalPosterWrap');
+            const safeTitle = String(anime.title || 'Anime').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+            posterWrap.innerHTML = anime.poster
+                ? `<img src="${anime.poster.replace(/"/g, '&quot;')}" alt="${safeTitle}" referrerpolicy="no-referrer" onerror="const wrap = this.parentElement; this.remove(); if (wrap) { const span = document.createElement('span'); span.className = 'text-sm font-bold text-white/80'; span.textContent = '${safeTitle}'; wrap.appendChild(span); }" class="w-full h-full object-cover">`
+                : `<span class="text-sm font-bold text-white/80">${safeTitle}</span>`;
+            document.getElementById('modalMeta').innerHTML = [
+                `<span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 font-semibold">★ ${anime.rating || 'N/A'}</span>`,
+                `<span class="px-2.5 py-1 rounded-full bg-obsidian-800 text-slate-300">${anime.year || '—'}</span>`,
+                `<span class="px-2.5 py-1 rounded-full bg-obsidian-800 text-slate-300">${anime.studio || 'Unknown Studio'}</span>`,
+                ...(anime.genres || []).map(g => `<span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300">${g}</span>`)
+            ].join('');
+
+            const wBtn = document.getElementById('modalWatchlistBtn');
+            const saved = watchlist.includes(id);
+            wBtn.textContent = saved ? '✓ In Watchlist' : '+ Add to Watchlist';
+            wBtn.onclick = () => {
+                toggleWatchlistItem(id);
+                wBtn.textContent = watchlist.includes(id) ? '✓ In Watchlist' : '+ Add to Watchlist';
+            };
+
+            const epWrap = document.getElementById('modalEpisodes');
+            const eps = anime.episodes || [];
+            epWrap.innerHTML = eps.length
+                ? eps.map(ep => `
+                    <button onclick="playEpisode(${anime.id}, ${ep.num})" class="p-3 rounded-xl bg-obsidian-800 hover:bg-violet-600/30 border border-obsidian-700 hover:border-violet-500 text-left transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-violet-300">EP ${ep.num}</span>
+                            ${ep.embedUrl ? `<span class="w-2 h-2 rounded-full bg-pink-500" title="Video Ready"></span>` : ''}
+                        </div>
+                        <p class="text-xs text-slate-200 truncate mt-1">${ep.title || 'Episode ' + ep.num}</p>
+                    </button>
+                `).join('')
+                : `<p class="col-span-full text-xs text-slate-400">No episodes added yet. Add them in the Admin Panel.</p>`;
+
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        function playEpisode(animeId, epNum) {
+            const anime = animeList.find(a => a.id === animeId);
+            const ep = anime && (anime.episodes || []).find(e => e.num === epNum);
+            const container = document.getElementById('playerContainer');
+            const iframe = document.getElementById('playerIframe');
+            const label = document.getElementById('nowPlayingLabel');
+            if (ep && ep.embedUrl) {
+                iframe.src = ep.embedUrl;
+                if (label) label.textContent = `${anime.title} — Episode ${ep.num}`;
+                container.classList.remove('hidden');
+                container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                container.classList.add('hidden');
+                iframe.src = '';
+            }
+        }
+
+        function togglePlayerFullscreen() {
+            const target = document.getElementById('playerFrameWrap') || document.getElementById('playerIframe');
+            if (!target) return;
+
+            const fsElement = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+            if (fsElement) {
+                const exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen;
+                if (exitFn) exitFn.call(document).catch(() => {});
+                return;
+            }
+
+            const reqFn = target.requestFullscreen || target.webkitRequestFullscreen || target.mozRequestFullScreen || target.msRequestFullscreen;
+            if (reqFn) {
+                reqFn.call(target).catch(() => {
+                    showToast('Fullscreen blocked by browser/iframe embed policy.');
+                });
+            } else {
+                showToast('Fullscreen not supported on this device.');
+            }
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+            document.getElementById('playerIframe').src = '';
+        }
+
+        // Watchlist functions
+        function toggleWatchlistItem(id) {
+            const idx = watchlist.indexOf(id);
+            if (idx === -1) watchlist.push(id);
+            else watchlist.splice(idx, 1);
+            saveData();
+            updateWatchlistUI();
+        }
+
+        function toggleWatchlist() {
+            document.getElementById('watchlistDrawer').classList.toggle('hidden');
+            updateWatchlistUI();
+        }
+
+        function updateWatchlistUI() {
+            const badge = document.getElementById('watchlistBadge');
+            badge.textContent = watchlist.length;
+            badge.classList.toggle('hidden', watchlist.length === 0);
+
+            const container = document.getElementById('watchlistItems');
+            if (!watchlist.length) {
+                container.innerHTML = `<p class="text-sm text-slate-400 text-center py-10">Your watchlist is empty.</p>`;
+                return;
+            }
+            container.innerHTML = watchlist.map(id => {
+                const a = animeList.find(x => x.id === id);
+                if (!a) return '';
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-obsidian-800 border border-obsidian-700">
+                        <button onclick="toggleWatchlist(); openDetailModal(${a.id})" class="text-left flex-1 min-w-0">
+                            <p class="font-semibold text-sm text-white truncate">${a.title}</p>
+                            <p class="text-xs text-slate-400">${(a.episodes || []).length} episodes</p>
+                        </button>
+                        <button onclick="toggleWatchlistItem(${a.id})" class="text-xs text-red-400 hover:text-red-300 font-semibold px-2 py-1">Remove</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Admin Panel
+        function renderAdmin() {
+            document.getElementById('statTotalAnime').textContent = animeList.length;
+            document.getElementById('statTotalEpisodes').textContent = animeList.reduce((s, a) => s + (a.episodes || []).length, 0);
+            document.getElementById('statWatchlist').textContent = watchlist.length;
+
+            const tbody = document.getElementById('adminTableBody');
+            tbody.innerHTML = animeList.map(a => `
+                <tr class="hover:bg-obsidian-800/40">
+                    <td class="px-5 py-3.5 font-semibold text-white">${a.title}</td>
+                    <td class="px-5 py-3.5 text-slate-400">${(a.genres || []).join(', ') || '—'}</td>
+                    <td class="px-5 py-3.5 text-amber-300">★ ${a.rating || '—'}</td>
+                    <td class="px-5 py-3.5">${(a.episodes || []).length}</td>
+                    <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                        <button onclick="openEpisodeModal(${a.id})" class="px-3 py-1.5 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 text-pink-300 text-xs font-semibold">Episodes</button>
+                        <button onclick="startEditAnime(${a.id})" class="px-3 py-1.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 text-xs font-semibold">Edit</button>
+                        <button onclick="deleteAnime(${a.id})" class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 text-xs font-semibold">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function startEditAnime(id) {
+            const anime = animeList.find(a => a.id === id);
+            if (!anime) return;
+
+            editingAnimeId = id;
+            document.getElementById('adminTitle').value = anime.title || '';
+            document.getElementById('adminGenres').value = (anime.genres || []).join(', ');
+            document.getElementById('adminStudio').value = anime.studio || '';
+            document.getElementById('adminRating').value = anime.rating ?? '';
+            document.getElementById('adminYear').value = anime.year ?? '';
+            document.getElementById('adminPoster').value = anime.poster || '';
+            document.getElementById('adminSynopsis').value = anime.synopsis || '';
+
+            document.getElementById('adminFormHeading').textContent = `Edit Anime — ${anime.title}`;
+            document.getElementById('adminSubmitBtn').textContent = 'Save Changes';
+            document.getElementById('cancelEditAnimeBtn').classList.remove('hidden');
+
+            document.getElementById('addAnimeForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelEditAnime() {
+            editingAnimeId = null;
+            document.getElementById('addAnimeForm').reset();
+            document.getElementById('adminFormHeading').textContent = 'Add New Anime';
+            document.getElementById('adminSubmitBtn').textContent = '+ Add Anime';
+            document.getElementById('cancelEditAnimeBtn').classList.add('hidden');
+        }
+
+        function deleteAnime(id) {
+            if (editingAnimeId === id) cancelEditAnime();
+            animeList = animeList.filter(a => a.id !== id);
+            watchlist = watchlist.filter(w => w !== id);
+            saveData();
+            renderAdmin();
+            updateWatchlistUI();
+        }
+
+        function resetCatalog() {
+            animeList = JSON.parse(JSON.stringify(DEFAULT_ANIME));
+            saveData();
+            renderAdmin();
+            renderGenres();
+            renderGrid();
+        }
+
+        // Episode Manager Modal
+        function openEpisodeModal(id) {
+            editingEpisodeAnimeId = id;
+            const anime = animeList.find(a => a.id === id);
+            if (!anime) return;
+            document.getElementById('epModalHeading').textContent = `Episodes — ${anime.title}`;
+            renderEpisodeManagerList(anime);
+            document.getElementById('episodeModal').classList.remove('hidden');
+        }
+
+        function closeEpisodeModal() {
+            document.getElementById('episodeModal').classList.add('hidden');
+            editingEpisodeAnimeId = null;
+        }
+
+        function renderEpisodeManagerList(anime) {
+            const list = document.getElementById('epManagerList');
+            const eps = anime.episodes || [];
+            list.innerHTML = eps.length
+                ? eps.map(ep => `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs">
+                        <div class="min-w-0 flex-1">
+                            <span class="font-bold text-violet-300">Episode ${ep.num}</span>
+                            ${ep.embedUrl ? `<p class="text-emerald-400 truncate mt-0.5">${ep.embedUrl}</p>` : '<p class="text-slate-500 mt-0.5">No embed URL</p>'}
+                        </div>
+                        <button onclick="deleteEpisode(${anime.id}, ${ep.num})" class="text-red-400 hover:text-red-300 font-semibold">Delete</button>
+                    </div>
+                `).join('')
+                : `<p class="text-xs text-slate-400 text-center py-4">No episodes yet.</p>`;
+        }
+
+        function bulkAddEpisodes(replaceExisting = false) {
+            const anime = animeList.find(a => a.id === editingEpisodeAnimeId);
+            if (!anime) return;
+
+            const raw = document.getElementById('bulkEmbedUrls').value || '';
+            const urls = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+            if (!urls.length) {
+                showToast('Paste at least one embed URL.');
+                return;
+            }
+
+            const startNum = Math.max(1, parseInt(document.getElementById('bulkStartEp').value, 10) || 1);
+            const newEpisodes = urls.map((embedUrl, idx) => {
+                const num = startNum + idx;
+                return { num, title: `Episode ${num}`, embedUrl };
+            });
+
+            if (replaceExisting) {
+                anime.episodes = newEpisodes;
+            } else {
+                const map = new Map((anime.episodes || []).map(ep => [ep.num, { ...ep, title: `Episode ${ep.num}` }]));
+                newEpisodes.forEach(ep => map.set(ep.num, ep));
+                anime.episodes = Array.from(map.values()).sort((a, b) => a.num - b.num);
+            }
+
+            saveData();
+            document.getElementById('bulkEmbedUrls').value = '';
+            renderEpisodeManagerList(anime);
+            renderAdmin();
+            showToast(`${replaceExisting ? 'Replaced with' : 'Added'} ${newEpisodes.length} episodes!`);
+        }
+
+        function deleteEpisode(animeId, epNum) {
+            const anime = animeList.find(a => a.id === animeId);
+            if (!anime) return;
+            anime.episodes = (anime.episodes || []).filter(e => e.num !== epNum);
+            saveData();
+            renderEpisodeManagerList(anime);
+            renderAdmin();
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('searchInput').addEventListener('input', e => handleSearchInput(e.target.value));
+            document.getElementById('mobileSearchInput').addEventListener('input', e => handleSearchInput(e.target.value));
+
+            document.getElementById('adminLoginForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const input = document.getElementById('adminPasswordInput');
+                const err = document.getElementById('adminAuthError');
+                if (input.value === adminPassword) {
+                    isAdminUnlocked = true;
+                    sessionStorage.setItem('kuroanime_admin_unlocked', 'true');
+                    err.classList.add('hidden');
+                    input.value = '';
+                    syncAdminLockUI();
+                    renderAdmin();
+                } else {
+                    err.classList.remove('hidden');
+                }
+            });
+
+            document.getElementById('changePasswordForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const currentPass = document.getElementById('currentAdminPassInput').value;
+                const nextPass = document.getElementById('newAdminPassInput').value.trim();
+                const confirmPass = document.getElementById('confirmAdminPassInput').value.trim();
+                const err = document.getElementById('changePassError');
+
+                if (currentPass !== adminPassword) {
+                    err.textContent = 'Current password is incorrect.';
+                    err.classList.remove('hidden');
+                    return;
+                }
+                if (nextPass.length < 4) {
+                    err.textContent = 'New password must be at least 4 characters.';
+                    err.classList.remove('hidden');
+                    return;
+                }
+                if (nextPass !== confirmPass) {
+                    err.textContent = 'New passwords do not match.';
+                    err.classList.remove('hidden');
+                    return;
+                }
+
+                adminPassword = nextPass;
+                localStorage.setItem('kuroanime_admin_pass', adminPassword);
+                err.classList.add('hidden');
+                closeChangePasswordModal();
+                showToast('Admin password updated!');
+            });
+
+            document.getElementById('addAnimeForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const title = document.getElementById('adminTitle').value.trim();
+                const genres = document.getElementById('adminGenres').value.split(',').map(s => s.trim()).filter(Boolean);
+                const studio = document.getElementById('adminStudio').value.trim() || 'Unknown';
+                const rating = parseFloat(document.getElementById('adminRating').value) || 8.0;
+                const year = parseInt(document.getElementById('adminYear').value) || 2026;
+                const poster = normalizePosterUrl(document.getElementById('adminPoster').value);
+                const synopsis = document.getElementById('adminSynopsis').value.trim() || 'No synopsis provided.';
+
+                if (editingAnimeId !== null) {
+                    const idx = animeList.findIndex(a => a.id === editingAnimeId);
+                    if (idx !== -1) {
+                        animeList[idx] = {
+                            ...animeList[idx],
+                            title,
+                            genres,
+                            studio,
+                            rating,
+                            year,
+                            poster,
+                            synopsis
+                        };
+                        saveData();
+                        cancelEditAnime();
+                        renderAdmin();
+                        renderGenres();
+                        renderGrid();
+                        showToast(`Updated "${title}"!`);
+                        return;
+                    }
+                }
+
+                const newAnime = {
+                    id: Date.now(),
+                    title,
+                    genres,
+                    studio,
+                    rating,
+                    year,
+                    poster,
+                    gradient: 'from-violet-900 via-purple-950 to-obsidian-900',
+                    synopsis,
+                    episodes: []
+                };
+                animeList.unshift(newAnime);
+                saveData();
+                e.target.reset();
+                renderAdmin();
+                renderGenres();
+                renderGrid();
+                showToast(`Added "${title}"!`);
+            });
+
+            document.getElementById('addEpisodeForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const anime = animeList.find(a => a.id === editingEpisodeAnimeId);
+                if (!anime) return;
+                const num = parseInt(document.getElementById('epNumber').value);
+                const title = `Episode ${num}`;
+                const embedUrl = document.getElementById('epEmbedUrl').value.trim();
+                anime.episodes = anime.episodes || [];
+                const existingIdx = anime.episodes.findIndex(ep => ep.num === num);
+                if (existingIdx !== -1) {
+                    anime.episodes[existingIdx] = { num, title, embedUrl };
+                } else {
+                    anime.episodes.push({ num, title, embedUrl });
+                }
+                anime.episodes.sort((a, b) => a.num - b.num);
+                saveData();
+                e.target.reset();
+                renderEpisodeManagerList(anime);
+                renderAdmin();
+                showToast(`Saved Episode ${num}`);
+            });
+
+            renderGenres();
+            renderGrid();
+            updateWatchlistUI();
+        });
+    </script>
+</body>
+</html>
